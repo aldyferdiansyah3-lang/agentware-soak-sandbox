@@ -1,0 +1,27 @@
+# CI untuk agentware-soak-sandbox (repo sandbox publik Agentware)
+# Tujuan: memberi GitHub Checks pada setiap PR, supaya agen soak
+# (PR Triage & Build Doctor) bisa mendiagnosis kegagalan dari laporan CI
+# dan memicu lookup Keenable live di trace soak.
+# Cara pasang: upload file ini sebagai .github/workflows/ci.yml di branch main
+# lewat web UI GitHub (token gh di VM tidak punya scope workflow).
+# Setelah masuk ke main, PR yang sudah terbuka (#2 add() rusak, #4 flux
+# calibration) perlu satu sinkronisasi (push kecil / tutup-buka ulang)
+# supaya check run muncul di PR tersebut — cek di tab Checks PR-nya.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: pip install pytest
+      - name: Run tests
+        run: python -m pytest -q
